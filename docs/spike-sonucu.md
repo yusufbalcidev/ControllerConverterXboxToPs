@@ -79,3 +79,20 @@ Sonucu bu dosyaya KABUL/RED olarak işle.
 - **Sınır:** Bu test PS Remote Play'in kolu kabul ettiğini KANITLAMAZ. Remote Play Windows'ta çalışır ve cihazın
   Windows'a (usbip-win2) takılmasını gerektirir; o deneme hâlâ yapılmadı.
 - **Kalan iz:** WSL'de `Ubuntu` dağıtımı (~1,7 GB). Kaldırmak için: `wsl --unregister Ubuntu`.
+
+## Gerçek Xbox koluyla WSL2 testi
+
+- **Tarih:** 2026-12-05. Kurulum yukarıdakiyle aynı (VIIPER WSL'de, program Windows'ta `--viiper localhost:3242`).
+- **Kol:** Xbox Series kolu, USB (`VID_045E&PID_0B12`), XInput yuva 0. Program `--selftest` olmadan çalıştı;
+  .exe HEAD'den yeniden yayımlandı.
+- **Okuma:** Program `Xbox kolu bağlandı.` yazdı. Linux'ta `054c:0df2 DualSense Edge` göründü, 5 sn'de 2156 rapor okundu.
+  Kol boştaydı: rapor nötr (`LX=LY=RX=RY=80`, `b8=08`). Aynı anda okunan ham XInput değerleri (hepsi 0) bununla tutarlı.
+- **Titreşim:** hidraw'a `02 03 00 40 80 …`, ardından sıfır raporu yazıldı. Gerçek kol modunda program titreşimi
+  log'a yazmıyor (`XInputPad.SetRumble` doğrudan `XInputSetState` çağırıyor). Kolun fiziksel olarak titrediği buradan
+  ölçülemedi.
+- **Kopma:** VIIPER durdurulunca program `VIIPER bağlantısı koptu; yeniden bağlanılıyor...` yazdı, ardından 2 sn'de bir
+  `VIIPER bağlantı hatası: … (VIIPER sunucusu çalışıyor mu?)` mesajıyla yeniden denedi. Program çökmedi.
+- **Toparlanma:** VIIPER yeniden başlayınca program kendiliğinden bağlandı ve sanal kolu yeniden taktı (Linux'ta yeni
+  cihaz numarası). Raporlar yeniden aktı.
+- **Denenmeyenler:** Tuşa basarak gerçek giriş (kola kimse basmadı; eşleme selftest ve birim testleriyle doğrulandı),
+  Ctrl+C ile düzgün kapanış (test süreci zorla kapatıldı) ve PS Remote Play kabulü.
