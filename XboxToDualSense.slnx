@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/XboxToDualSense/XboxToDualSense.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/XboxToDualSense.Tests/XboxToDualSense.Tests.csproj" />
+  </Folder>
+</Solution>
