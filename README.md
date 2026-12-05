@@ -1,0 +1,102 @@
+# XboxToDualSense
+
+## Ne işe yarar
+
+PC'de PS Remote Play ile PS5/PS4 oynarken Xbox kolunu kullanmanı sağlar. Program Xbox kolunu XInput ile okur ve
+[VIIPER](https://github.com/Alia5/VIIPER) üzerinden Windows'a sanal bir **DualSense Edge** (PS5 kolu) takar.
+PS Remote Play bu sanal kolu gerçek bir PlayStation kolu gibi görür. Oyundaki titreşim Xbox koluna aktarılır.
+Ücretsizdir, kendi sürücüsü yoktur ve yönetici izni istemez.
+
+## Gereksinimler
+
+- Windows 10/11 x64
+- .NET 10 çalışma zamanı (Desktop ya da .NET Runtime)
+- Xbox kolu (kablolu, kablosuz adaptör ya da Bluetooth; XInput ile görünen herhangi bir kol)
+- PS Remote Play (güncel sürüm önerilir)
+- VIIPER **v0.9.0** + usbip-win2 (aşağıdaki bir kerelik kurulum)
+
+## Bir kerelik kurulum
+
+1. **PS Remote Play'i güncelle:** Uygulamayı aç, güncelleme isterse kabul et.
+2. **Xbox Game Bar kısayolunu kapat:** Ayarlar → Oyun → Xbox Game Bar → "Kumandadaki bu düğmeyle Xbox Game Bar'ı aç"
+   seçeneğini kapat. Kapatmazsan Xbox tuşu (PS tuşu) Game Bar'ı açar.
+3. **VIIPER v0.9.0'ı kur:** https://github.com/Alia5/VIIPER/releases/tag/v0.9.0 adresinden
+   `viiper-windows-amd64.exe` dosyasını indir. İndirilenler klasöründe PowerShell aç:
+   ```powershell
+   .\viiper-windows-amd64.exe install --no-update
+   ```
+   Sihirbazda şunlar açık olsun: USBIP (usbip-win2) kurulumu, oturum açılışında başlatma, sunucuyu şimdi başlatma.
+   Yönetici onayını ver; usbip-win2 isterse bilgisayarı yeniden başlat.
+   `--no-update` önemlidir: VIIPER'ın sonraki sürümlerinde veri biçimi değişti.
+4. **Doğrula:**
+   ```bash
+   python tools/viiper_probe.py ping
+   ```
+   Beklenen: `{'server': 'VIIPER', 'version': '0.9.0'}`
+
+## Kullanım
+
+1. `publish\XboxToDualSense.exe` dosyasına çift tıkla (ya da terminalden çalıştır). Şu satırlar görünmeli:
+   ```
+   VIIPER 0.9.0 bulundu.
+   Sanal DualSense Edge takıldı (bus 1, cihaz 1). Şimdi PS Remote Play'i açabilirsin.
+   Xbox kolu bağlandı.
+   ```
+2. PS Remote Play'i aç ve konsola bağlan.
+3. Çıkmak için Ctrl+C'ye bas ya da pencereyi kapat; sanal kol kaldırılır ve titreşim durur.
+
+Seçenekler:
+
+```
+XboxToDualSense.exe [--device dualsenseedge|dualsense] [--viiper host:port]
+  --device  PS Remote Play'e gösterilecek kol (varsayılan: dualsenseedge)
+  --viiper  VIIPER adresi (varsayılan: 127.0.0.1:3242)
+```
+
+Kaynak koddan derlemek için:
+
+```bash
+dotnet test
+dotnet publish src/XboxToDualSense -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
+```
+
+## Tuş eşlemesi
+
+| Xbox | PlayStation |
+|---|---|
+| A / B / X / Y | Çarpı / Daire / Kare / Üçgen |
+| LB / RB | L1 / R1 |
+| LT / RT | L2 / R2 (analog; değer ≥ 30 olunca dijital bit de basılır) |
+| Sol/sağ çubuk tıklaması, D-pad | L3 / R3, D-pad |
+| Xbox (Guide) | PS |
+| View | Touchpad tıklaması |
+| Menu | Options |
+| View + Menu (50 ms içinde birlikte) | Create |
+
+View ve Menu tek başına basılınca en fazla 50 ms bekletilir; böylece Create akoru sırasında araya yanlışlıkla
+Touchpad/Options basımı girmez.
+
+## Sorun giderme
+
+- **PS Remote Play kolu görmüyor:** Normal DualSense kimliğini dene: `XboxToDualSense.exe --device dualsense`
+- **"VIIPER bağlantı hatası ... (VIIPER sunucusu çalışıyor mu?)":** VIIPER'ı Başlat menüsünden aç. Program 2 sn'de bir
+  yeniden dener ve VIIPER açılınca kendiliğinden bağlanır.
+- **409 hatası / "usbip-win2 kurulu mu?":** usbip-win2 kurulu değil ya da kurulumdan sonra yeniden başlatılmadı.
+  VIIPER kurulumunu USBIP seçeneği açık olarak tekrarla ve bilgisayarı yeniden başlat.
+- **Xbox tuşu Game Bar'ı açıyor:** Ayarlar → Oyun → Xbox Game Bar → kumanda düğmesi seçeneğini kapat.
+- **Titreşim yok:** Oyunun ve konsolun titreşim ayarının açık olduğunu kontrol et.
+- **"Program zaten çalışıyor.":** Başka bir pencerede program açık; onu kullan ya da kapat.
+
+## Sınırlamalar
+
+- Hareket sensörü (gyro), touchpad kaydırma, adaptif tetikler ve DualSense haptiği yok.
+- Yalnız tek kol desteklenir (ilk bağlı Xbox kolu).
+- VIIPER'ı 0.9.x dışına güncelleme; veri biçimi farklı olabilir (program uyarı yazar).
+- Sony bir güncellemeyle bu yolu kapatabilir. O durumda Xbox kolunu doğrudan tanıyan açık kaynak
+  [chiaki-ng](https://github.com/streetpea/chiaki-ng) önerilir.
+
+## Bağlantılar
+
+- Tasarım: [docs/superpowers/specs/2026-12-05-xbox-dualsense-kopru-design.md](docs/superpowers/specs/2026-12-05-xbox-dualsense-kopru-design.md)
+- Uygulama planı: [docs/superpowers/plans/2026-12-05-xbox-dualsense-kopru.md](docs/superpowers/plans/2026-12-05-xbox-dualsense-kopru.md)
+- Doğrulama kapısı sonucu: [docs/spike-sonucu.md](docs/spike-sonucu.md)
