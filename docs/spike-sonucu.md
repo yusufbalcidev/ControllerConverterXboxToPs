@@ -55,3 +55,27 @@ Beklenen:
 4. İkisi de reddedilirse: chiaki-ng ya da DS4 kimliği için yeni bir plan gerekir.
 
 Sonucu bu dosyaya KABUL/RED olarak işle.
+
+## WSL2 uçtan uca test
+
+- **Tarih:** 2026-12-05
+- **Ortam:** Windows 11 (yönetici değil, Windows sürücüsü kurulmadı) + WSL 2.5.7.0, Ubuntu 26.04.1 LTS,
+  çekirdek `6.6.87.1-microsoft-standard-WSL2` (`vhci_hcd` modül olarak yüklendi, `usbip` = linux-tools 7.0.0-44).
+- **VIIPER:** `viiper-linux-amd64` v0.9.0 (ef817d5), SHA256 `9221f840…5f07` sürüm sayfasındaki SHA256SUMS ile eşleşti.
+  WSL içinde root olarak `server` modunda çalıştı; otomatik yerel bağlama (`auto-attach`) açıktı.
+- **Bağlantı:** WSL2 localhost yönlendirmesi yalnız IPv6 (`::1`) üzerinden çalıştı; `127.0.0.1:3242` bağlanamadı.
+  Bu yüzden program `--viiper localhost:3242` ile çalıştırıldı.
+- **Program çıktısı:** `VIIPER 0.9.0 bulundu.` ve `Sanal DualSense Edge takıldı (bus 1, cihaz 1).`
+- **Linux'ta cihaz:** `Bus 001 Device 002: ID 054c:0df2 Sony Corp. DualSense Edge wireless controller (PS5)`,
+  `/dev/hidraw0` oluştu.
+- **Giriş raporları** (64 bayt, kimlik 0x01, hidraw'dan okundu; 12 sn'de 5239 rapor). Görülenler:
+  Çarpı (`b8=28`), Daire (`b8=48`), Kare (`b8=18`), Üçgen (`b8=88`), hat=2 (`b8=02`),
+  LX max (`b1=ff`), LY yukarı (`b2=00`), L2 (`b5=ff`, `b9=04`), PS (`b10=01`), Create (`b9=10`).
+  Boşta `b8=08` (hat nötr), çubuklar `0x80`. View+Menu akoru tasarım gereği yalnız Create verir.
+- **Titreşim:** hidraw'a 48 baytlık çıkış raporu (`02 03 00 40 80 …`) yazıldı; selftest çıktısında
+  `Titreşim geri bildirimi: büyük=128, küçük=64` göründü. Sıfır raporu ile `büyük=0, küçük=0` geldi.
+- **Sonuç:** TAMAM — program sanal DualSense Edge'i gerçek bir USB/IP ana makinesinde (Linux vhci) uçtan uca sürüyor;
+  giriş ve titreşim yolları doğru.
+- **Sınır:** Bu test PS Remote Play'in kolu kabul ettiğini KANITLAMAZ. Remote Play Windows'ta çalışır ve cihazın
+  Windows'a (usbip-win2) takılmasını gerektirir; o deneme hâlâ yapılmadı.
+- **Kalan iz:** WSL'de `Ubuntu` dağıtımı (~1,7 GB). Kaldırmak için: `wsl --unregister Ubuntu`.
