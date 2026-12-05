@@ -16,5 +16,12 @@ public class CliOptionsTests
     [Theory]
     [InlineData("--viiper", "localhost")] [InlineData("--viiper", "h:70000")] [InlineData("--foo", "x")]
     public void BadArgs_Throw(string a, string b) => Assert.Throws<ArgumentException>(() => CliOptions.Parse([a, b]));
+    [Fact] public void SelfTest_DefaultsToFalse() => Assert.False(CliOptions.Parse([]).SelfTest);
+    [Fact] public void SelfTest_Flag() => Assert.True(CliOptions.Parse(["--selftest"]).SelfTest);
+    [Fact] public void SelfTest_WithOtherOptions()
+    {
+        var o = CliOptions.Parse(["--selftest", "--device", "dualsense"]);
+        Assert.Equal((true, "dualsense"), (o.SelfTest, o.DeviceType));
+    }
     [Fact] public void MissingValue_Throws() => Assert.Throws<ArgumentException>(() => CliOptions.Parse(["--device"]));
 }

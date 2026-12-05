@@ -32,7 +32,16 @@ Console.WriteLine($"XboxToDualSense — Xbox kolunu PS Remote Play'e {DeviceType
 TimerResolution.Begin1Ms();
 using var cts = new CancellationTokenSource();
 
-IXboxPad pad = new XInputPad(new XInputNativeApi(), () => Environment.TickCount64);
+IXboxPad pad;
+if (options.SelfTest)
+{
+    Console.WriteLine("Kendi kendine test modu: Xbox kolu yerine her 500 ms'de bir sıradaki tuş gönderiliyor (A, B, X, Y, D-pad sağ, sol çubuk sağ/yukarı, LT, Xbox, View+Menu).");
+    pad = new ScriptedPad(() => Environment.TickCount64, Console.Out);
+}
+else
+{
+    pad = new XInputPad(new XInputNativeApi(), () => Environment.TickCount64);
+}
 var connector = new ViiperConnector(new ViiperClient(options.Host, options.Port), Console.Out);
 var host = new BridgeHost(connector, pad, new PadMapper(), options.DeviceType, () => Environment.TickCount64, Console.Out);
 var run = host.RunAsync(cts.Token);

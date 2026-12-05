@@ -4,12 +4,13 @@ using XboxToDualSense.Viiper;
 namespace XboxToDualSense.App;
 
 /// <summary>Komut satırı seçenekleri.</summary>
-public sealed record CliOptions(string DeviceType, string Host, int Port)
+public sealed record CliOptions(string DeviceType, string Host, int Port, bool SelfTest = false)
 {
     public const string Usage =
-        "Kullanım: XboxToDualSense.exe [--device dualsenseedge|dualsense] [--viiper host:port]\n" +
-        "  --device  PS Remote Play'e gösterilecek kol (varsayılan: dualsenseedge)\n" +
-        "  --viiper  VIIPER adresi (varsayılan: 127.0.0.1:3242)";
+        "Kullanım: XboxToDualSense.exe [--device dualsenseedge|dualsense] [--viiper host:port] [--selftest]\n" +
+        "  --device    PS Remote Play'e gösterilecek kol (varsayılan: dualsenseedge)\n" +
+        "  --viiper    VIIPER adresi (varsayılan: 127.0.0.1:3242)\n" +
+        "  --selftest  Xbox kolu yerine hazır tuş dizisi gönderir (doğrulama için)";
 
     /// <summary>Hata durumunda Türkçe mesajlı <see cref="ArgumentException"/> fırlatır.</summary>
     public static CliOptions Parse(string[] args)
@@ -17,6 +18,7 @@ public sealed record CliOptions(string DeviceType, string Host, int Port)
         var device = DeviceTypes.DualSenseEdge;
         var host = "127.0.0.1";
         var port = 3242;
+        var selfTest = false;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -34,12 +36,16 @@ public sealed record CliOptions(string DeviceType, string Host, int Port)
                     (host, port) = ParseEndpoint(Value(args, ref i, arg));
                     break;
 
+                case "--selftest":
+                    selfTest = true;
+                    break;
+
                 default:
                     throw new ArgumentException($"Bilinmeyen argüman: '{arg}'");
             }
         }
 
-        return new CliOptions(device, host, port);
+        return new CliOptions(device, host, port, selfTest);
     }
 
     private static string Value(string[] args, ref int i, string name)

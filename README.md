@@ -48,10 +48,27 @@ PS Remote Play bu sanal kolu gerçek bir PlayStation kolu gibi görür. Oyundaki
 Seçenekler:
 
 ```
-XboxToDualSense.exe [--device dualsenseedge|dualsense] [--viiper host:port]
-  --device  PS Remote Play'e gösterilecek kol (varsayılan: dualsenseedge)
-  --viiper  VIIPER adresi (varsayılan: 127.0.0.1:3242)
+XboxToDualSense.exe [--device dualsenseedge|dualsense] [--viiper host:port] [--selftest]
+  --device    PS Remote Play'e gösterilecek kol (varsayılan: dualsenseedge)
+  --viiper    VIIPER adresi (varsayılan: 127.0.0.1:3242)
+  --selftest  Xbox kolu yerine hazır tuş dizisi gönderir (doğrulama için)
 ```
+
+## Kurulumdan sonra otomatik doğrulama
+
+VIIPER kurulduktan sonra sanal kolun Windows'a doğru takıldığını elle tuşa basmadan sınamak için proje klasöründe
+iki terminal aç:
+
+- Terminal 1: `publish\XboxToDualSense.exe --selftest`
+- Terminal 2: `python tools/hid_check.py --seconds 8 --rumble`
+
+`--selftest` Xbox kolu yerine her 500 ms'de bir sıradaki tuşu gönderir (A, B, X, Y, D-pad sağ, sol çubuk sağ/yukarı,
+LT, Xbox, View+Menu). `hid_check.py` sanal kolu HID üzerinden okur (gerekirse önce `python -m pip install --user hidapi`).
+
+Beklenen:
+- `hid_check` Çarpı, Daire, Kare, Üçgen, L2, PS ve Create tuşlarını görür ve sonunda `SONUÇ: TAMAM` yazar.
+- Sol çubuk yukarı adımında `LY` (`b[2]`) 0x00'a yakın olur.
+- selftest penceresinde `Titreşim geri bildirimi: büyük=128, küçük=64` görünür.
 
 Kaynak koddan derlemek için:
 
