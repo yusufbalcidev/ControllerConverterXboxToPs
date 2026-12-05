@@ -53,6 +53,13 @@ public class ScriptedPadTests
     }
 
     [Fact]
+    public void SetRumble_InitialZero_IsNotLogged()
+    {
+        Pad().SetRumble(0, 0);
+        Assert.Equal("", log.ToString());
+    }
+
+    [Fact]
     public void SetRumble_LogsWhenValueChanges()
     {
         var pad = Pad();

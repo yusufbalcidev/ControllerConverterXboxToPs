@@ -25,7 +25,7 @@ public sealed class ScriptedPad(Func<long> nowMs, TextWriter log, int stepMs = 5
 
     private readonly Lock _lock = new();
     private long? _start;
-    private (byte Large, byte Small)? _lastRumble;
+    private (byte Large, byte Small) _lastRumble = (0, 0);   // başlangıçta motorlar durgun
 
     public bool TryRead(out XboxPadState state)
     {
