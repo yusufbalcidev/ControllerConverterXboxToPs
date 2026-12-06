@@ -10,7 +10,7 @@ PS Remote Play bu sanal kolu gerçek bir PlayStation kolu gibi görür. Oyundaki
 ## Gereksinimler
 
 - Windows 10/11 x64
-- .NET 10 çalışma zamanı (Desktop ya da .NET Runtime)
+- .NET 10 Desktop çalışma zamanı (Windows Desktop Runtime)
 - Xbox kolu (kablolu, kablosuz adaptör ya da Bluetooth; XInput ile görünen herhangi bir kol)
 - PS Remote Play (güncel sürüm önerilir)
 - VIIPER **v0.9.0** + usbip-win2 (aşağıdaki bir kerelik kurulum)
@@ -36,22 +36,34 @@ PS Remote Play bu sanal kolu gerçek bir PlayStation kolu gibi görür. Oyundaki
 
 ## Kullanım
 
-1. `publish\XboxToDualSense.exe` dosyasına çift tıkla (ya da terminalden çalıştır). Şu satırlar görünmeli:
-   ```
-   VIIPER 0.9.0 bulundu.
-   Sanal DualSense Edge takıldı (bus 1, cihaz 1). Şimdi PS Remote Play'i açabilirsin.
-   Xbox kolu bağlandı.
-   ```
-2. PS Remote Play'i aç ve konsola bağlan.
-3. Çıkmak için Ctrl+C'ye bas ya da pencereyi kapat; sanal kol kaldırılır ve titreşim durur.
+1. `publish\XboxToDualSense.exe` dosyasına çift tıkla. Pencere açılmaz; saatin yanında (gerekirse ^ gizli simgeler
+   okunun içinde) bir **oyun kolu simgesi** belirir ve kısa bir bildirim çıkar.
+2. Simgedeki renkli nokta durumu gösterir:
+   - **Yeşil — Hazır:** Xbox kolu PS Remote Play'e PlayStation kolu olarak görünüyor.
+   - **Sarı — Bekliyor:** VIIPER ya da Xbox kolu bekleniyor (fareyi üstüne getirince hangisi olduğu yazar).
+   - **Gri — Kapalı:** PS kolu modu kapalı; kol normal Xbox kolu olarak çalışıyor.
+3. PS Remote Play'i aç ve konsola bağlan.
 
-Seçenekler:
+Simgeye tıklayınca menü açılır:
+
+| Menü | Ne yapar |
+|---|---|
+| **PS kolu modu: AÇIK / KAPALI** | Sanal PS kolunu takar ya da söker. Kapalıyken Xbox kolun eskisi gibi Xbox kolu olarak çalışır. Seçim hatırlanır. |
+| **Kol tipi** | DualSense Edge (önerilen) ya da normal DualSense. PS Remote Play Edge'i tanımazsa DualSense'i dene. |
+| **Windows açılışında başlat** | Bilgisayar açılınca program kendiliğinden tepside başlar. |
+| **Günlüğü aç** | Ne olup bittiğini gösteren metin dosyası (`%LOCALAPPDATA%\XboxToDualSense\gunluk.txt`). |
+| **Çıkış** | Sanal kolu söker, titreşimi durdurur ve programı kapatır. |
+
+Ayarlar `%APPDATA%\XboxToDualSenseyarlar.json` dosyasında tutulur.
+
+Komut satırı seçenekleri (geliştirme ve sorun giderme için):
 
 ```
-XboxToDualSense.exe [--device dualsenseedge|dualsense] [--viiper host:port] [--selftest]
+XboxToDualSense.exe [--device dualsenseedge|dualsense] [--viiper host:port] [--selftest] [--console]
   --device    PS Remote Play'e gösterilecek kol (varsayılan: dualsenseedge)
   --viiper    VIIPER adresi (varsayılan: 127.0.0.1:3242)
-  --selftest  Xbox kolu yerine hazır tuş dizisi gönderir (doğrulama için)
+  --selftest  Xbox kolu yerine hazır tuş dizisi gönderir (doğrulama için; konsol modunda çalışır)
+  --console   Sistem tepsisi yerine konsol penceresinde çalışır (Ctrl+C ile çıkılır)
 ```
 
 ## Kurulumdan sonra otomatik doğrulama
@@ -95,14 +107,15 @@ Touchpad/Options basımı girmez.
 
 ## Sorun giderme
 
-- **PS Remote Play kolu görmüyor:** Normal DualSense kimliğini dene: `XboxToDualSense.exe --device dualsense`
+- **PS Remote Play kolu görmüyor:** Simge menüsünden Kol tipi → DualSense'i seç.
 - **"VIIPER bağlantı hatası ... (VIIPER sunucusu çalışıyor mu?)":** VIIPER'ı Başlat menüsünden aç. Program 2 sn'de bir
   yeniden dener ve VIIPER açılınca kendiliğinden bağlanır.
 - **409 hatası / "usbip-win2 kurulu mu?":** usbip-win2 kurulu değil ya da kurulumdan sonra yeniden başlatılmadı.
   VIIPER kurulumunu USBIP seçeneği açık olarak tekrarla ve bilgisayarı yeniden başlat.
 - **Xbox tuşu Game Bar'ı açıyor:** Ayarlar → Oyun → Xbox Game Bar → kumanda düğmesi seçeneğini kapat.
 - **Titreşim yok:** Oyunun ve konsolun titreşim ayarının açık olduğunu kontrol et.
-- **"Program zaten çalışıyor.":** Başka bir pencerede program açık; onu kullan ya da kapat.
+- **"Program zaten çalışıyor.":** Program zaten tepside açık; saatin yanındaki simgeyi kullan.
+- **Simge sarı kalıyor:** Fareyi simgenin üstüne getir; "VIIPER bekleniyor" ya da "Xbox kolu bekleniyor" yazar. Ayrıntı için menüden Günlüğü aç.
 
 ## Sınırlamalar
 

@@ -23,5 +23,7 @@ public class CliOptionsTests
         var o = CliOptions.Parse(["--selftest", "--device", "dualsense"]);
         Assert.Equal((true, "dualsense"), (o.SelfTest, o.DeviceType));
     }
+    [Fact] public void Console_DefaultsToFalse() => Assert.False(CliOptions.Parse([]).Console);
+    [Fact] public void Console_Flag() => Assert.True(CliOptions.Parse(["--console"]).Console);
     [Fact] public void MissingValue_Throws() => Assert.Throws<ArgumentException>(() => CliOptions.Parse(["--device"]));
 }
