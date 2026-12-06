@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Tek dosya yayını
 publish/
+
+# Yerel bilgi grafiği
+graphify-out/
