@@ -96,3 +96,13 @@ Sonucu bu dosyaya KABUL/RED olarak işle.
   cihaz numarası). Raporlar yeniden aktı.
 - **Denenmeyenler:** Tuşa basarak gerçek giriş (kola kimse basmadı; eşleme selftest ve birim testleriyle doğrulandı),
   Ctrl+C ile düzgün kapanış (test süreci zorla kapatıldı) ve PS Remote Play kabulü.
+
+## Windows uçtan uca test (sürücü kurulduktan sonra)
+
+- **Tarih:** 2026-12-06. Kullanıcı VIIPER v0.9.0'ı `install --no-update` ile kurdu (usbip-win2 dahil).
+- `python tools/viiper_probe.py ping` → `{'server': 'VIIPER', 'version': '0.9.0'}`.
+- `publish\XboxToDualSense.exe --selftest` + `python tools/hid_check.py --seconds 8 --rumble`:
+  Windows'ta `DualSense Edge (054C:0DF2)` HID cihazı açıldı, 8 sn'de 6295 rapor okundu. Çarpı, Daire, Kare, Üçgen,
+  PS, Create, L2, hat=2, LX=0xFF, LY=0x00, L2=0xFF görüldü. Selftest çıktısında
+  `Titreşim geri bildirimi: büyük=128, küçük=64` ve ardından `büyük=0, küçük=0`. **SONUÇ: TAMAM.**
+- **Kalan:** PS Remote Play'in kolu kabul etmesi (kullanıcının konsolu ve PSN hesabıyla denenmeli).
